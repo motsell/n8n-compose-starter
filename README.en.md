@@ -1,0 +1,107 @@
+# n8n on a VPS: Docker Compose, PostgreSQL and HTTPS
+
+A MOTSELL configuration starter for installing ordinary n8n on a fresh Linux VPS.
+It is not a preinstalled or managed service. n8n Cloud, external APIs and
+application administration are separate from VPS rental.
+
+## Prerequisites
+
+Use a fresh Linux VPS with Docker Engine, Compose v2, Python 3.9+, SSH access,
+a domain you control and unused TCP ports 80/443. Do not overlay an existing
+n8n deployment. The starter pins n8n 2.48.4, checked against its documentation
+on 17 November 2026; check the current stable release before installing.
+PostgreSQL 17 and Caddy 2 track their major branches, so pull may update patches.
+This starter does not include AI Assistant, a sandbox or queue mode.
+
+VPS catalog: https://motsell.com/en/vps-vds?utm_source=n8n_starter&utm_medium=download&utm_campaign=n8n_compose_202611
+The entry plan at preparation time is 2 CPU / 4 GB RAM / 40 GB SSD for $10.90
+for one month. Workload capacity is not guaranteed by the configuration alone.
+Current prices and availability: https://motsell.com/catalog.json
+
+## 1. Configure a separate folder on the new VPS
+
+Install Docker using the official instructions for your distribution. Check:
+
+```sh
+docker --version
+docker compose version
+python3 --version
+```
+
+Inside the extracted starter folder, provide your hostname and real email:
+
+```sh
+python3 configure.py --domain n8n.your-domain.tld --email admin@your-domain.tld --timezone UTC
+docker compose config --quiet
+```
+
+The script only creates `.env`, with three different random secrets and mode 600.
+It refuses to overwrite an existing file. Keep `.env` private and retain its
+encryption key: you need it to restore n8n's saved credentials.
+
+## 2. Create the owner privately
+
+On the VPS, start only the database and n8n using the private bootstrap override:
+
+```sh
+docker compose -f compose.yaml -f compose.bootstrap.yaml up -d postgres n8n
+docker compose -f compose.yaml -f compose.bootstrap.yaml ps
+```
+
+On your own computer, open a separate terminal. Replace `SERVER_IP` and the SSH user:
+
+```sh
+ssh -N -o ExitOnForwardFailure=yes -L localhost:15678:127.0.0.1:5678 root@SERVER_IP
+```
+
+Open http://localhost:15678 and create the n8n owner with your own password.
+The editor is not exposed to the Internet during this step. Keep access to your
+computer private. Bootstrap HTTP is restricted to loopback behind the SSH tunnel.
+Do not enable public access until the owner exists.
+
+## 3. Enable public HTTPS
+
+Point the hostname's A record to the VPS IPv4. If an AAAA record exists, it must
+also reach this server. Correct a stale AAAA record with your DNS provider.
+Make TCP 80/443 reachable. Then run on the VPS:
+
+```sh
+docker compose --profile public up -d
+docker compose --profile public ps
+docker compose logs --tail=40 caddy
+```
+
+Do not include `compose.bootstrap.yaml` here. The base configuration restores
+HTTPS URLs and secure cookies. Caddy requests a certificate for your hostname;
+issuance requires working DNS and connectivity. Open your HTTPS URL, sign in
+as the owner and check the webhook URLs displayed by n8n. Close the SSH tunnel.
+
+Only Caddy publishes 80/443 publicly. PostgreSQL has no host port, and n8n's
+5678 remains bound to 127.0.0.1. Readiness check:
+
+```sh
+docker compose exec -T n8n node -e "fetch('http://127.0.0.1:5678/healthz/readiness').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+```
+
+Test a Webhook / Respond to Webhook workflow using its test URL, then its
+published production URL. A working editor is not an integration test.
+
+## Backups and updates
+
+Retain the database, application data and `.env`, and test restoration on a
+separate instance. A database dump alone is not a complete backup. Volumes are
+`postgres_data`, `n8n_data`, `caddy_data` and `caddy_config` in this Compose project.
+Do not use `docker compose down -v` for an ordinary restart: it deletes volumes.
+Editing `.env` does not change an existing database role's password.
+
+Back up first, read release notes, update `N8N_VERSION` in `.env`, then use
+`docker compose --profile public pull` and `docker compose --profile public up -d`.
+There is no automatic updater. Execution history is pruned after 168 hours;
+container logs are bounded. Choose your own retention, protection and monitoring.
+
+## Sources
+
+- https://docs.n8n.io/deploy/host-n8n/install-options/use-a-cloud-provider/use-docker-compose
+- https://docs.n8n.io/hosting/configuration/configuration-examples/webhook-url/
+- https://docs.docker.com/engine/install/ubuntu/
+- https://caddyserver.com/docs/automatic-https

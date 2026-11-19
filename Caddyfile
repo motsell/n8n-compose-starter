@@ -1,0 +1,10 @@
+{
+    email {$ACME_EMAIL}
+}
+
+{$N8N_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy n8n:5678 {
+        header_up X-Forwarded-Host {host}
+    }
+}

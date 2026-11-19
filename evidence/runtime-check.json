@@ -1,0 +1,109 @@
+{
+  "tested_on": "2026-11-17",
+  "artifact": {
+    "url": "https://motsell.com/downloads/motsell-n8n-compose.zip",
+    "sha256": "ca0025df36ead128f9588beda6431becca3aacbba3c2e4900d710362f846a6bc",
+    "bytes": 9445,
+    "tested_artifact": "published original ZIP"
+  },
+  "environment": {
+    "type": "isolated local Linux virtual machine",
+    "os": "Ubuntu 26.04.1 LTS",
+    "architecture": "aarch64",
+    "docker": "29.10.0"
+  },
+  "images": [
+    {
+      "image": [
+        "docker.n8n.io/n8nio/n8n:2.48.4"
+      ],
+      "digests": [
+        "docker.n8n.io/n8nio/n8n@sha256:63bdcfdea7e0d21152a7ad8f62e6622658c5eae3835e7515dbd9b610cdb76111"
+      ],
+      "architecture": "arm64",
+      "id": "sha256:63bdcfdea7e0d21152a7ad8f62e6622658c5eae3835e7515dbd9b610cdb76111"
+    },
+    {
+      "image": [
+        "postgres:17-alpine"
+      ],
+      "digests": [
+        "postgres@sha256:a77aa70e641402a21411b92b721c58d10f23b50ae5fdd2333efd22d166e1e5f7"
+      ],
+      "architecture": "arm64",
+      "id": "sha256:a77aa70e641402a21411b92b721c58d10f23b50ae5fdd2333efd22d166e1e5f7"
+    },
+    {
+      "image": [
+        "caddy:2-alpine"
+      ],
+      "digests": [
+        "caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0"
+      ],
+      "architecture": "arm64",
+      "id": "sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0"
+    }
+  ],
+  "checks": {
+    "bootstrap": {
+      "owner_created": true,
+      "workflow_published": true,
+      "real_post_webhook": true,
+      "credential_used_and_decrypted": true,
+      "database_role_not_superuser": true,
+      "database_not_published": true,
+      "n8n_loopback_only": true,
+      "existing_owner_setup_denied": true,
+      "anonymous_credentials_denied": true
+    },
+    "public": {
+      "caddy_https_verified_with_its_ca": true,
+      "secure_httponly_cookie": true,
+      "actual_webhook_base_url": "https://n8n.localhost/",
+      "real_https_webhook_with_credential": true,
+      "editor_html_served": true,
+      "issuer": "local Caddy CA; public ACME/DNS not exercised"
+    },
+    "recreate": {
+      "all_three_services_recreated": true,
+      "same_owner_login": true,
+      "workflow_active": true,
+      "credential_decrypts": true,
+      "real_https_webhook": true
+    },
+    "restore": {
+      "original_volumes_preserved": true,
+      "fresh_project": "motsell-n8n-check-restore",
+      "database_restored": true,
+      "app_data_restored": true,
+      "same_encryption_key": true,
+      "same_owner_login": true,
+      "credential_decrypts_and_authorizes_request": true,
+      "active_webhook_survived_restore": true
+    },
+    "extra": {
+      "editor_css_js_assets_200": 9,
+      "http_redirects_to_https": true,
+      "credential_database_value_encrypted": true
+    },
+    "reboot": {
+      "persistent_install_directory": true,
+      "owner_login_after_machine_reboot": true,
+      "workflow_and_credential_after_machine_reboot": true,
+      "https_after_machine_reboot": true,
+      "exact_auth_cookie_secure_httponly": true
+    }
+  },
+  "limitations": [
+    "HTTPS used Caddy local CA for n8n.localhost; public DNS and public ACME issuance were not exercised.",
+    "This is an installation and recovery test, not a MOTSELL VPS performance benchmark.",
+    "External paid API integrations and customer production workflows were not exercised.",
+    "Runtime platform was Linux aarch64; x86_64 was not runtime-tested."
+  ],
+  "auth_cookie": {
+    "cookie_name": "n8n-auth",
+    "secure": true,
+    "http_only": true,
+    "value_exported": false
+  }
+}

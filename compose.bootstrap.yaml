@@ -1,0 +1,10 @@
+# First owner setup only, on a fresh installation through an SSH tunnel.
+# This does not publish n8n or PostgreSQL on a public network interface.
+# Omit this override when enabling the public HTTPS service.
+services:
+  n8n:
+    environment:
+      N8N_PROTOCOL: http
+      N8N_EDITOR_BASE_URL: http://localhost:15678/
+      N8N_WEBHOOK_URL: http://localhost:15678/
+      N8N_SECURE_COOKIE: "false"
