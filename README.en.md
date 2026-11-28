@@ -13,10 +13,12 @@ on 17 November 2026; check the current stable release before installing.
 PostgreSQL 17 and Caddy 2 track their major branches, so pull may update patches.
 This starter does not include AI Assistant, a sandbox or queue mode.
 
-VPS catalog: https://motsell.com/en/vps-vds?utm_source=n8n_starter&utm_medium=download&utm_campaign=n8n_compose_202611
-The entry plan at preparation time is 2 CPU / 4 GB RAM / 40 GB SSD for $10.90
-for one month. Workload capacity is not guaranteed by the configuration alone.
-Current prices and availability: https://motsell.com/catalog.json
+Already have a suitable Linux VPS? Use it. If you still need a server, compare
+the [current VPS plans for n8n](https://motsell.com/en/n8n-vps?utm_source=github&utm_medium=referral&utm_campaign=n8n_starter_20261119&utm_content=install_readme_en#order)
+and [monthly self-hosting costs](https://motsell.com/en/n8n-vps?utm_source=github&utm_medium=referral&utm_campaign=n8n_starter_20261119&utm_content=install_calculator_en#calculator).
+The MOTSELL entry plan at preparation time is 2 CPU / 4 GB RAM / 40 GB SSD
+for $10.90 per month. Workload capacity is not guaranteed by the configuration
+alone. The actual order total is shown before payment.
 
 ## 1. Configure a separate folder on the new VPS
 

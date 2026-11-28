@@ -13,10 +13,12 @@
 PostgreSQL и Caddy закреплены на основных ветках 17 и 2; pull может обновить
 их патч-версии. AI Assistant, его песочница и queue mode сюда не входят.
 
-Сравнить VPS MOTSELL: https://motsell.com/ru/vps-vds?utm_source=n8n_starter&utm_medium=download&utm_campaign=n8n_compose_202611
-Стартовый тариф: 2 CPU / 4 GB RAM / 40 GB SSD — $10.90 за месяц на дату
-подготовки. Это ориентир для выбора, а не обещание производительности workflow.
-Цена и доступность: https://motsell.com/catalog.json
+Если подходящий Linux VPS уже есть, покупать другой не нужно. Если выбираете
+сервер, сравните [текущие тарифы VPS для n8n](https://motsell.com/ru/n8n-vps?utm_source=github&utm_medium=referral&utm_campaign=n8n_starter_20261119&utm_content=install_readme_ru#order)
+и [ежемесячные расходы на самостоятельное размещение](https://motsell.com/ru/n8n-vps?utm_source=github&utm_medium=referral&utm_campaign=n8n_starter_20261119&utm_content=install_calculator_ru#calculator).
+На момент подготовки стартовый тариф MOTSELL: 2 CPU / 4 ГБ RAM / 40 ГБ SSD —
+$10.90 за месяц. Это ориентир для выбора, а не обещание производительности
+workflow. Итоговая сумма будет показана до оплаты.
 
 ## 1. Распакуйте в отдельную папку на новом VPS
 
