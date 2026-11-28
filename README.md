@@ -29,6 +29,8 @@ On November 28, 2026, [n8n 2.49.8](https://github.com/n8n-io/n8n/releases/tag/n8
 
 This starter and its restore evidence are for **n8n 2.48.4**, not a tested 3.x installation. Going back from 3.x requires restoring the pre-upgrade backup, not just changing the image tag. See the major-upgrade checklist in the [English instructions](README.en.md#backups-and-updates) or [русской инструкции](README.ru.md#проверка-данные-и-обновления).
 
+On 28 November, a separate Linux x86-64 lab upgraded n8n 2.49.8 to **3.4.1 prerelease**, including the legacy filesystem-storage transition, then recovered 2.49.8 from the original backup. [Read the five-phase rehearsal results](evidence/major-upgrade-rehearsal-20261128.md). This did not test the starter or Caddy on 3.x.
+
 ### Verify the restored behavior, not just the workflow list
 
 A second MOTSELL Engineering lab on 19 November 2026 used n8n 2.48.4 and PostgreSQL 17.12 in an isolated local Ubuntu ARM64 VM. Six sets of nine synthetic webhook checks passed (54 checks), including the original local instance, a separate full restoration, an actual VM reboot and a fresh independent import. On the restored instance, the original owner could sign in and the original encrypted synthetic credential and private webhook path worked without creating a replacement credential. These are laboratory acceptance checks, not a production migration guarantee. [Read the six-round recovery results and observed retention limits](evidence/recovery-rehearsal-20261119.md).
