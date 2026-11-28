@@ -96,7 +96,40 @@ separate instance. A database dump alone is not a complete backup. Volumes are
 Do not use `docker compose down -v` for an ordinary restart: it deletes volumes.
 Editing `.env` does not change an existing database role's password.
 
-Back up first, read release notes, update `N8N_VERSION` in `.env`, then use
+### Before a major upgrade
+
+On 28 November 2026, [2.49.8](https://github.com/n8n-io/n8n/releases/tag/n8n%402.49.8)
+was stable and 3.x was still in early access. n8n plans to maintain 2.x with
+security and critical fixes for 12 months after 3.x becomes stable. Read the
+[official migration guidance](https://support.n8n.io/article/how-do-i-prepare-for-n-8-n-3-0) before changing major versions:
+
+1. Plan the route: 1.x → 2.x → 3.x. Support for 1.x ends 31 December 2026.
+   npm/npx installations must move to a Docker-based deployment before 3.x.
+   Do not install this fresh-server starter over an existing instance.
+2. Before each major transition, including 1.x → 2.x, keep a full backup and
+   the original version. Rehearse restoration in a separate, isolated
+   environment. Restore the database, application data, configuration,
+   encryption key and external storage. Prevent duplicate production automations
+   and production webhooks on the copy. In a disposable synthetic rehearsal,
+   create a test credential before taking the backup.
+3. Before moving from 2.x to 3.x, open
+   **Settings → Migration Report**. The instance owner or an admin can review
+   both workflow and instance findings; other users see only workflows they
+   can edit. The report is available from 2.39. Check any automatic fixes
+   before publishing, resolve the findings and read the
+   [3.x breaking changes](https://docs.n8n.io/changelog/v30-breaking-changes).
+4. Rehearse each upgrade in isolation. After restoration and after the upgrade,
+   verify owner access, use of the same restored test credential without
+   recreating it, and representative workflows before any production cutover.
+5. Reverting the image tag after a 3.x upgrade is not a rollback. Return to
+   the original version by restoring the pre-upgrade backup in isolation.
+
+The published starter and recovery rehearsal were tested on n8n 2.48.4 with
+synthetic data; 3.x has not been tested with this configuration. Do not set
+`N8N_VERSION` to a prerelease based on this note.
+
+For routine updates within a supported release line, back up first, read
+release notes, update `N8N_VERSION` in `.env`, then use
 `docker compose --profile public pull` and `docker compose --profile public up -d`.
 There is no automatic updater. Execution history is pruned after 168 hours;
 container logs are bounded. Choose your own retention, protection and monitoring.
