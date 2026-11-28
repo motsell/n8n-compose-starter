@@ -31,7 +31,7 @@ This starter and its restore evidence are for **n8n 2.48.4**, not a tested 3.x i
 
 ### Verify the restored behavior, not just the workflow list
 
-A second MOTSELL Engineering lab on 19 November 2026 used n8n 2.48.4 and PostgreSQL 17.12 in an isolated local Ubuntu ARM64 VM. Six sets of nine synthetic webhook checks passed (54 checks), including the original local instance, a separate full restoration, an actual VM reboot and a fresh independent import. On the restored instance, the original owner could sign in and the original encrypted synthetic credential and private webhook path worked without creating a replacement credential. These are laboratory acceptance checks, not a production migration guarantee.
+A second MOTSELL Engineering lab on 19 November 2026 used n8n 2.48.4 and PostgreSQL 17.12 in an isolated local Ubuntu ARM64 VM. Six sets of nine synthetic webhook checks passed (54 checks), including the original local instance, a separate full restoration, an actual VM reboot and a fresh independent import. On the restored instance, the original owner could sign in and the original encrypted synthetic credential and private webhook path worked without creating a replacement credential. These are laboratory acceptance checks, not a production migration guarantee. [Read the six-round recovery results and observed retention limits](evidence/recovery-rehearsal-20261119.md).
 
 For your isolated recovery rehearsal, check the existing owner, a real credential-bearing operation using disposable test credentials, the expected response and rejection of invalid requests. If restart persistence matters, repeat the checks after a controlled restart. Do not enable duplicate production automations or use actual customer data in a test.
 
