@@ -23,6 +23,8 @@ The test used a local Caddy certificate authority. Public DNS and public ACME ce
 
 Keep the original encryption key and private configuration, a consistent PostgreSQL backup, application data and any external storage. A workflow export alone is not a full instance recovery. Restore in isolation with the matching n8n version, verify owner access, credential decryption and a safe published webhook, then agree on a cutover and rollback. Do not run duplicate production automations. See [upstream backup and restore documentation](https://github.com/n8n-io/n8n-docs/blob/main/docs/deploy/host-n8n/keep-n8n-running/backup-and-restore.md). MOTSELL's [free Compose migration checklist Action](https://github.com/marketplace/actions/motsell-compose-migration-checklist) flags configuration dependencies; it is not a backup or validator.
 
+Leaving Pipedream Workflows? [An export and replacement checklist](guides/pipedream-workflows-export.md) covers inventory, saved state and acceptance tests; it is not a converter or a compatibility guide.
+
 ### Preparing for n8n 3.x?
 
 On November 28, 2026, [n8n 2.49.8](https://github.com/n8n-io/n8n/releases/tag/n8n%402.49.8) was stable; 3.x was still in early access. Support for 1.x ends December 31, 2026. The upgrade path is 1.x → 2.x → 3.x, with a full backup and recovery rehearsal before each transition. Installations using npm/npx must migrate to a Docker-based deployment before 3.x. See [n8n's upgrade guidance](https://support.n8n.io/article/how-do-i-prepare-for-n-8-n-3-0) and the [Migration Report documentation](https://docs.n8n.io/changelog/v30-migration-tool).
