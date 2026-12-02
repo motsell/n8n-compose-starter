@@ -50,7 +50,7 @@ def main():
     parser.add_argument('--domain', required=True)
     parser.add_argument('--email', required=True)
     parser.add_argument('--timezone', default='Europe/Moscow')
-    parser.add_argument('--version', default='2.48.4')
+    parser.add_argument('--version', default='3.4.2')
     args = parser.parse_args()
     try:
         values = configuration(args.domain, args.email, args.timezone, args.version)

@@ -8,8 +8,8 @@ application administration are separate from VPS rental.
 
 Use a fresh Linux VPS with Docker Engine, Compose v2, Python 3.9+, SSH access,
 a domain you control and unused TCP ports 80/443. Do not overlay an existing
-n8n deployment. The starter pins n8n 2.48.4, checked against its documentation
-on 17 November 2026; check the current stable release before installing.
+n8n deployment. The starter defaults to n8n 3.4.2, tested on 2 December 2026.
+Check the current stable release and its requirements before installing.
 PostgreSQL 17 and Caddy 2 track their major branches, so pull may update patches.
 This starter does not include AI Assistant, a sandbox or queue mode.
 
@@ -95,6 +95,10 @@ separate instance. A database dump alone is not a complete backup. Volumes are
 `postgres_data`, `n8n_data`, `caddy_data` and `caddy_config` in this Compose project.
 Do not use `docker compose down -v` for an ordinary restart: it deletes volumes.
 Editing `.env` does not change an existing database role's password.
+When preparing a separate restore, check that the destination volumes are empty.
+Docker can populate a new volume from files in an image; see
+[volume-nocopy](https://docs.docker.com/engine/storage/volumes/#mounting-a-volume-over-existing-data).
+Never clear an existing application volume to force a restore.
 
 ### Before a major upgrade
 
@@ -125,14 +129,15 @@ and critical fixes for 2.x for 12 months after 3.0 becomes stable. Read the
 5. Reverting the image tag after a 3.x upgrade is not a rollback. Return to
    the original version by restoring the pre-upgrade backup in isolation.
 
-The published starter and recovery rehearsal were tested on n8n 2.48.4 with
-synthetic data. A [separate rehearsal](evidence/major-upgrade-rehearsal-20261128.md)
+The original 2.48.4 starter and earlier recovery rehearsal used
+synthetic data. A [separate rehearsal](https://github.com/motsell/n8n-compose-starter/blob/main/evidence/major-upgrade-rehearsal-20261128.md)
 verified the transition of existing execution files and recovery from the
-original backup on 2.49.8 → 3.4.1 prerelease. It did not test this starter or
-Caddy with 3.x. Rehearse your chosen version on an isolated restored copy
+original backup on 2.49.8 → 3.4.1 prerelease. That particular test did not include Caddy. Rehearse your chosen version on an isolated restored copy
 before changing `N8N_VERSION` in production.
 
-On 2 December, a separate public CI lab upgraded n8n 2.49.9 to stable 3.4.2, recreated the container and restored the original backup to new PostgreSQL and application volumes on 2.49.9. At every checkpoint the same owner could sign in, the original encrypted credential still authorized the webhook and one test file remained intact. [See the run and results](evidence/stable-upgrade-restore-20261202.md). The isolated test used synthetic data; the full starter on 3.x remains untested.
+On 2 December, a separate public CI lab upgraded n8n 2.49.9 to stable 3.4.2, recreated the container and restored the original backup to new PostgreSQL and application volumes on 2.49.9. At every checkpoint the same owner could sign in, the original encrypted credential still authorized the webhook and one test file remained intact. [See the run and results](https://github.com/motsell/n8n-compose-starter/blob/main/evidence/stable-upgrade-restore-20261202.md). The isolated test used synthetic data.
+
+A separate [fresh 3.4.2 starter rehearsal](https://github.com/motsell/n8n-compose-starter/blob/main/evidence/n8n-full-starter-20261202.md) on 2 December verified private owner setup, Caddy HTTPS, backup, container recreation and independent restoration of PostgreSQL, application and Caddy volumes. The runtime used an internal network and local CA; host port publishing, SSH and public ACME were outside the test.
 
 For routine updates within a supported release line, back up first, read
 release notes, update `N8N_VERSION` in `.env`, then use

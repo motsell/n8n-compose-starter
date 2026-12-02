@@ -59,11 +59,13 @@ def candidate_files(root):
     files = {}
     for path, expected in SOURCE.items():
         raw = (root / path).read_bytes()
-        need(digest(raw) == expected, 'starter source pin mismatch')
         if path in PATCH:
             old, new, candidate = PATCH[path]
-            raw = replace_once(raw, old, new)
+            if digest(raw) == expected:
+                raw = replace_once(raw, old, new)
             need(digest(raw) == candidate, 'candidate source pin mismatch')
+        else:
+            need(digest(raw) == expected, 'starter source pin mismatch')
         if not path.startswith('qa/'):
             files[path] = raw
     return files

@@ -24,13 +24,23 @@ def tar(entries):
 
 
 class Candidate(unittest.TestCase):
-    def test_exact_candidate_changes_two_files(self):
+    def test_exact_candidate_or_published_stable_files(self):
         candidate = smoke.candidate_files(smoke.ROOT)
         self.assertEqual(set(candidate), set(smoke.SOURCE)-{'qa/stable_restore_smoke.py'})
         changed = {name for name, data in candidate.items() if data != (smoke.ROOT/name).read_bytes()}
-        self.assertEqual(changed, {'.env.example', 'configure.py'})
+        self.assertEqual(changed, {name for name in smoke.PATCH if smoke.digest((smoke.ROOT/name).read_bytes()) == smoke.SOURCE[name]})
         self.assertEqual(candidate['.env.example'].count(b'N8N_VERSION=3.4.2'), 1)
         self.assertEqual(candidate['configure.py'].count(b"default='3.4.2'"), 1)
+        with tempfile.TemporaryDirectory(prefix='starter-stable-source-') as tmp:
+            root = Path(tmp)
+            for name, raw in candidate.items():
+                (root/name).write_bytes(raw)
+            (root/'qa').mkdir()
+            (root/'qa/stable_restore_smoke.py').write_bytes((smoke.ROOT/'qa/stable_restore_smoke.py').read_bytes())
+            self.assertEqual(smoke.candidate_files(root), candidate)
+            (root/'configure.py').write_bytes(candidate['configure.py'] + b'\n')
+            with self.assertRaises(smoke.common.Failed):
+                smoke.candidate_files(root)
 
     def test_replace_refuses_missing_or_duplicate_anchor(self):
         for raw in (b'absent', b'original original'):

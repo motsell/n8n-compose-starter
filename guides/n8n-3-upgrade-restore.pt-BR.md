@@ -8,7 +8,7 @@ de atualizar. Depois que o n8n 3.x altera o banco, trocar a tag da imagem para
 
 Testamos uma atualização da versão 2.49.9 para a versão estável 3.4.2, seguida
 da restauração do backup original em volumes novos. O
-[job rehearsal no GitHub Actions](https://github.com/motsell/n8n-compose-starter/actions/runs/46902403629)
+[ensaio no GitHub Actions](https://github.com/motsell/n8n-compose-starter/actions/runs/46902403629)
 terminou com sucesso em 2 minutos e 23 segundos. Usamos PostgreSQL 17, dados
 sintéticos e um ambiente Linux x86-64 isolado.
 
@@ -56,8 +56,10 @@ O ensaio verifica um workflow com autenticação por cabeçalho, uma conta e um
 arquivo sintéticos. Caddy, DNS público, desempenho e os arquivos binários de
 execuções antigas não fizeram parte desse teste. O
 [ensaio de 28 de novembro](../evidence/major-upgrade-rehearsal-20261128.md)
-verificou separadamente esses arquivos na versão 3.4.1 prerelease. O pacote
-completo de instalação ainda não foi testado na versão 3.4.2.
+verificou separadamente esses arquivos na versão 3.4.1 prerelease. Em outro teste, em 2 de dezembro, fizemos a [instalação nova e a restauração
+com Caddy na versão 3.4.2](../evidence/n8n-full-starter-20261202.md).
+Usamos uma rede interna e uma autoridade certificadora local. DNS público,
+ACME e desempenho da VPS ficaram fora do teste.
 
 ## Se também precisar mudar de VPS
 
