@@ -5,7 +5,7 @@ from pathlib import Path
 import tarfile
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import full_starter_smoke as smoke
 
@@ -48,7 +48,7 @@ class Candidate(unittest.TestCase):
             for mutate in (
                 lambda d: d['services']['n8n'].update(privileged=True),
                 lambda d: d['services']['postgres'].update(ports=[{'target': 5432, 'published':'5432'}]),
-                lambda d: d['services']['caddy']['ports'][0].update(host_ip='0.0.0.0'),
+                lambda d: d['services']['caddy'].update(ports=[{'target':443,'published':'443','host_ip':'0.0.0.0'}]),
                 lambda d: d['services']['caddy']['volumes'][0].update(source='/unrelated'),
                 lambda d: d['services']['n8n']['environment'].update(N8N_WEBHOOK_URL='https://wrong.invalid/'),
                 lambda d: d['networks']['default'].update(internal=False),
@@ -68,12 +68,21 @@ class Candidate(unittest.TestCase):
                 smoke.archive_ok(tar(bad))
 
     def test_local_requests_reject_arbitrary_paths(self):
-        with patch.object(smoke.socket, 'create_connection') as connect:
-            for method,path in (('GET','https://external.invalid/'), ('POST','/webhook/lab-0123456789abcdef'),
-                                ('GET','/webhook/lab-../../anything'), ('GET','/rest/settings?external=1')):
-                with self.assertRaises(smoke.common.Failed):
-                    smoke.request(True, method, path)
-            connect.assert_not_called()
+        project = Mock()
+        for method,path in (('GET','https://external.invalid/'), ('POST','/webhook/lab-0123456789abcdef'),
+                            ('GET','/webhook/lab-../../anything'), ('GET','/rest/settings?external=1')):
+            with self.assertRaises(smoke.common.Failed):
+                smoke.request(project, True, method, path)
+        project.compose.assert_not_called()
+
+    def test_local_client_fixed_destination_and_synthetic_tls_ca(self):
+        project = Mock(); project.compose.return_value = b'{"status":200,"body":{},"cookies":[]}'
+        self.assertEqual(smoke.request(project, True, 'GET', '/rest/settings', ca=b'synthetic-ca')['status'], 200)
+        args = project.compose.call_args.args; payload = json.loads(project.compose.call_args.kwargs['data'])
+        self.assertEqual(args[:6], (True,'exec','-T','n8n','node','-e'))
+        self.assertEqual(payload['ca'], 'synthetic-ca')
+        self.assertIn("hostname:q.public?'caddy':'127.0.0.1'", args[6])
+        self.assertIn('rejectUnauthorized:true', args[6])
 
 
 class Owner(unittest.TestCase):
@@ -84,16 +93,16 @@ class Owner(unittest.TestCase):
         url = f'https://{smoke.DOMAIN}/'
         settings = {'status':200,'body':{'data':{k:url for k in ('urlBaseWebhook','urlBaseEditor','urlBaseWebhookTest')}},'cookies':[]}
         with patch.object(smoke, 'request', side_effect=[identity, identity, settings]):
-            smoke.owner_session(True, state, b'synthetic-ca')
+            smoke.owner_session(Mock(), True, state, b'synthetic-ca')
         for cookie in ('n8n-auth=synthetic-session; Path=/; HttpOnly', 'n8n-auth=synthetic-session; Path=/; Secure'):
             bad = {**identity,'cookies':[cookie]}
             with patch.object(smoke, 'request', return_value=bad):
                 with self.assertRaises(smoke.common.Failed):
-                    smoke.owner_session(True, state, b'synthetic-ca')
+                    smoke.owner_session(Mock(), True, state, b'synthetic-ca')
         bad = copy.deepcopy(settings);bad['body']['data']['urlBaseWebhook']='https://n8n.qa.invalid:5678/'
         with patch.object(smoke, 'request', side_effect=[identity, identity, bad]):
             with self.assertRaises(smoke.common.Failed):
-                smoke.owner_session(True, state, b'synthetic-ca')
+                smoke.owner_session(Mock(), True, state, b'synthetic-ca')
 
 
 if __name__ == '__main__':
