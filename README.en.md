@@ -132,6 +132,8 @@ original backup on 2.49.8 → 3.4.1 prerelease. It did not test this starter or
 Caddy with 3.x. Rehearse your chosen version on an isolated restored copy
 before changing `N8N_VERSION` in production.
 
+On 2 December, a separate public CI lab upgraded n8n 2.49.9 to stable 3.4.2, recreated the container and restored the original backup to new PostgreSQL and application volumes on 2.49.9. At every checkpoint the same owner could sign in, the original encrypted credential still authorized the webhook and one test file remained intact. [See the run and results](evidence/stable-upgrade-restore-20261202.md). The isolated test used synthetic data; the full starter on 3.x remains untested.
+
 For routine updates within a supported release line, back up first, read
 release notes, update `N8N_VERSION` in `.env`, then use
 `docker compose --profile public pull` and `docker compose --profile public up -d`.
