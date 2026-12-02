@@ -69,16 +69,34 @@ def candidate_files(root):
     return files
 
 
-def overrides():
+def overrides(restoring=False):
     # Internal-only bridges may not implement host port publishing. Keep all
     # test clients within the task's network; inspect the exact original model.
+    n8n_restore = '''    volumes:
+      - type: volume
+        source: n8n_data
+        target: /home/node/.n8n
+        volume:
+          nocopy: true
+''' if restoring else ''
+    caddy_restore = '''      - type: volume
+        source: caddy_data
+        target: /data
+        volume:
+          nocopy: true
+      - type: volume
+        source: caddy_config
+        target: /config
+        volume:
+          nocopy: true
+''' if restoring else ''
     return f'''services:
   postgres:
     image: {PG}
   n8n:
     image: {N8N}
     ports: !reset []
-    environment:
+{n8n_restore}    environment:
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
       N8N_PERSONALIZATION_ENABLED: "false"
@@ -88,7 +106,7 @@ def overrides():
     ports: !reset []
     volumes:
       - ./Caddyfile.lab:/etc/caddy/Caddyfile:ro
-networks:
+{caddy_restore}networks:
   default:
     internal: true
 '''
@@ -99,7 +117,7 @@ def port_tuples(service):
             for x in service.get('ports', [])}
 
 
-def validate_model(doc, directory, public, lab):
+def validate_model(doc, directory, public, lab, restoring=False):
     services = doc['services']
     need(set(services) == ({'postgres', 'n8n', 'caddy'} if public else {'postgres', 'n8n'}), 'unexpected service model')
     need(set(doc['volumes']) == (set(VOLUMES) if public else {'postgres_data', 'n8n_data'}), 'unexpected volumes')
@@ -119,6 +137,9 @@ def validate_model(doc, directory, public, lab):
     for name, mounts in expected.items():
         actual = {(x['type'], x['source'], x['target'], bool(x.get('read_only', False))) for x in services[name]['volumes']}
         need(actual == mounts and len(services[name]['volumes']) == len(mounts), 'unexpected mount model')
+        for mount in services[name]['volumes']:
+            if mount['type'] == 'volume':
+                need(bool(mount.get('volume', {}).get('nocopy', False)) == (lab and restoring and mount['source'] in BACKUP_VOLUMES), 'unexpected restore volume seeding')
     env = n8n['environment']; url = f'https://{DOMAIN}/' if public else 'http://localhost:15678/'
     need(env['N8N_EDITOR_BASE_URL'] == url and env['N8N_WEBHOOK_URL'] == url
          and env['N8N_PROTOCOL'] == ('https' if public else 'http') and env['N8N_SECURE_COOKIE'] == ('true' if public else 'false')
@@ -197,7 +218,8 @@ class Starter:
         local = replace_once(files['Caddyfile'], b'    email {$ACME_EMAIL}\n', b'    email {$ACME_EMAIL}\n    skip_install_trust\n')
         local = replace_once(local, b'{$N8N_DOMAIN} {\n', b'{$N8N_DOMAIN} {\n    tls internal\n')
         (directory / 'Caddyfile.lab').write_bytes(local)
-        (directory / 'lab.yaml').write_text(overrides())
+        restoring = env_bytes is not None
+        (directory / 'lab.yaml').write_text(overrides(restoring))
         self.env_path = directory / '.env'
         args = ['python3', str(directory / 'configure.py'), '--domain', DOMAIN, '--email', EMAIL, '--timezone', 'UTC']
         if env_bytes is None:
@@ -217,7 +239,7 @@ class Starter:
         self.namespace_empty()
         for public in (False, True):
             for lab in (False, True):
-                validate_model(json.loads(self.compose(public, 'config', '--format', 'json', lab=lab)), directory, public, lab)
+                validate_model(json.loads(self.compose(public, 'config', '--format', 'json', lab=lab)), directory, public, lab, restoring)
 
     def namespace_empty(self):
         labels = f'label=com.docker.compose.project={self.name}'
@@ -290,7 +312,7 @@ class Starter:
 
     def helper(self, part, program, *args, readonly=True, data=None):
         need(part in BACKUP_VOLUMES, 'unexpected archive volume')
-        mount = f'type=volume,source={self.volume(part)},target=/data' + (',readonly' if readonly else '')
+        mount = f'type=volume,source={self.volume(part)},target=/data,volume-nocopy' + (',readonly' if readonly else '')
         return invoke(['docker', 'run', '--rm', '-i', '--network', 'none', '--read-only', '--user', '0', '--security-opt', 'no-new-privileges:true',
                        '--mount', mount, '--entrypoint', program, PG, *args], 'starter volume archive operation', data)
 
@@ -304,7 +326,7 @@ class Starter:
         archive_ok(raw)
         if part == 'n8n_data':
             common.validate_archive(raw)
-        need(not self.helper(part, 'ls', '-A', '/data').strip(), 'restore volume not empty')
+        need(not self.helper(part, 'ls', '-A', '/data').strip(), f'restore {part} volume not empty')
         return self.helper(part, 'tar', '-C', '/data', '-xpf', '-', readonly=False, data=raw)
 
     def ca(self):

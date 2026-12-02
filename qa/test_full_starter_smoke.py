@@ -67,6 +67,38 @@ class Candidate(unittest.TestCase):
             with self.assertRaises(smoke.common.Failed):
                 smoke.archive_ok(tar(bad))
 
+    def test_restore_model_disables_image_seeding_without_changing_source(self):
+        with tempfile.TemporaryDirectory(prefix='starter-restore-model-') as tmp:
+            files = smoke.candidate_files(smoke.ROOT)
+            with patch.object(smoke.Starter, 'namespace_empty', lambda self: None):
+                source = smoke.Starter(Path(tmp)/'source', 'starter-src', files)
+                restored = smoke.Starter(Path(tmp)/'restore', 'starter-dst', files, source.env_path.read_bytes())
+            model = json.loads(restored.compose(True, 'config', '--format', 'json'))
+            smoke.validate_model(model, restored.directory, True, True, True)
+            for service in model['services'].values():
+                for mount in service['volumes']:
+                    if mount['type'] != 'volume':
+                        continue
+                    self.assertEqual(bool(mount.get('volume', {}).get('nocopy')), mount['source'] in smoke.BACKUP_VOLUMES)
+            for service in model['services'].values():
+                for mount in service['volumes']:
+                    if mount['type'] == 'volume' and mount['source'] in smoke.BACKUP_VOLUMES:
+                        mount['volume']['nocopy'] = False
+                        with self.assertRaises(smoke.common.Failed):
+                            smoke.validate_model(model, restored.directory, True, True, True)
+                        mount['volume']['nocopy'] = True
+
+    def test_helper_does_not_seed_or_overwrite_a_nonempty_restore_volume(self):
+        project = object.__new__(smoke.Starter)
+        with patch.object(project, 'volume', return_value='starter-dst_caddy_data'), patch.object(smoke, 'invoke', return_value=b'') as execute:
+            project.helper('caddy_data', 'ls', '-A', '/data')
+            self.assertIn('type=volume,source=starter-dst_caddy_data,target=/data,volume-nocopy,readonly', execute.call_args.args[0])
+        ordinary = tar([('.', tarfile.DIRTYPE, b''), ('./file', tarfile.REGTYPE, b'synthetic')])
+        with patch.object(project, 'helper', return_value=b'existing\n') as helper:
+            with self.assertRaisesRegex(smoke.common.Failed, 'restore caddy_data volume not empty'):
+                project.archive('caddy_data', ordinary)
+            helper.assert_called_once_with('caddy_data', 'ls', '-A', '/data')
+
     def test_local_requests_reject_arbitrary_paths(self):
         project = Mock()
         for method,path in (('GET','https://external.invalid/'), ('POST','/webhook/lab-0123456789abcdef'),
