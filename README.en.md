@@ -98,9 +98,10 @@ Editing `.env` does not change an existing database role's password.
 
 ### Before a major upgrade
 
-On 28 November 2026, [2.49.8](https://github.com/n8n-io/n8n/releases/tag/n8n%402.49.8)
-was stable and 3.x was still in early access. n8n plans to maintain 2.x with
-security and critical fixes for 12 months after 3.x becomes stable. Read the
+On 2 December 2026, [n8n 3.4.2](https://github.com/n8n-io/n8n/releases/tag/n8n%403.4.2)
+was released, and the [Docker `stable` tag](https://hub.docker.com/v2/repositories/n8nio/n8n/tags/stable) pointed to it.
+You can stay on a supported 2.x release while preparing the upgrade: n8n plans security
+and critical fixes for 2.x for 12 months after 3.0 becomes stable. Read the
 [official migration guidance](https://support.n8n.io/article/how-do-i-prepare-for-n-8-n-3-0) before changing major versions:
 
 1. Plan the route: 1.x → 2.x → 3.x. Support for 1.x ends 31 December 2026.
@@ -125,8 +126,11 @@ security and critical fixes for 12 months after 3.x becomes stable. Read the
    the original version by restoring the pre-upgrade backup in isolation.
 
 The published starter and recovery rehearsal were tested on n8n 2.48.4 with
-synthetic data; 3.x has not been tested with this configuration. Do not set
-`N8N_VERSION` to a prerelease based on this note.
+synthetic data. A [separate rehearsal](evidence/major-upgrade-rehearsal-20261128.md)
+verified the transition of existing execution files and recovery from the
+original backup on 2.49.8 → 3.4.1 prerelease. It did not test this starter or
+Caddy with 3.x. Rehearse your chosen version on an isolated restored copy
+before changing `N8N_VERSION` in production.
 
 For routine updates within a supported release line, back up first, read
 release notes, update `N8N_VERSION` in `.env`, then use
