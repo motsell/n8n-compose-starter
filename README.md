@@ -5,6 +5,7 @@ An independent MOTSELL starter for running your own n8n instance on a Linux host
 - [Install and operate the starter (English)](README.en.md)
 - [Установка и обслуживание (русский)](README.ru.md)
 - [n8n 3.x への移行と復元の検証（日本語）](guides/n8n-3-upgrade-rehearsal.ja.md)
+- [Atualização do n8n 3.4.2 e teste de restauração (Português do Brasil)](guides/n8n-3-upgrade-restore.pt-BR.md)
 - Compare monthly hosting costs before choosing a host: [calculator (EN)](https://motsell.com/en/n8n-vps?utm_source=github&utm_medium=referral&utm_campaign=n8n_starter_20261119&utm_content=calculator_en#calculator) · [калькулятор (RU)](https://motsell.com/ru/n8n-vps?utm_source=github&utm_medium=referral&utm_campaign=n8n_starter_20261119&utm_content=calculator_ru#calculator). n8n Cloud and third-party API fees are separate.
 - [Original starter ZIP](https://motsell.com/downloads/motsell-n8n-compose.zip) · SHA-256: `ca0025df36ead128f9588beda6431becca3aacbba3c2e4900d710362f846a6bc`
 
